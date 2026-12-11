@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- User Secrets pro bezpečné uchování hesla admina při vývoji -->
+    <UserSecretsId>aspnet-RecipeHub.Web-dd033d73-232c-4fa6-87fb-65ccb137c96a</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Pouze pro spuštění CLI migrací ze startup projektu -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.8" PrivateAssets="all" />
+    <!-- Identity UI (Razor Pages pro přihlášení/registraci) -->
+    <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.8" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RecipeHub.Application\RecipeHub.Application.csproj" />
+    <ProjectReference Include="..\RecipeHub.Infrastructure\RecipeHub.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
