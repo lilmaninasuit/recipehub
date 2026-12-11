@@ -41,9 +41,9 @@ public class RecipeHubDbContext : IdentityDbContext<ApplicationUser>
 
         // ── 2. Recipe -> ApplicationUser (Author) ────────────────────────────
         builder.Entity<Recipe>()
-            .HasOne<ApplicationUser>()
+            .HasOne(typeof(ApplicationUser), nameof(Recipe.Author))
             .WithMany()
-            .HasForeignKey(r => r.AuthorId)
+            .HasForeignKey(nameof(Recipe.AuthorId))
             .OnDelete(DeleteBehavior.Restrict);
 
         // ── 3. RecipeIngredient (M:N mezi Recipe a Ingredient) ───────────────
@@ -84,16 +84,16 @@ public class RecipeHubDbContext : IdentityDbContext<ApplicationUser>
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.Entity<Comment>()
-            .HasOne<ApplicationUser>()
+            .HasOne(typeof(ApplicationUser), nameof(Comment.Author))
             .WithMany()
-            .HasForeignKey(c => c.AuthorId)
+            .HasForeignKey(nameof(Comment.AuthorId))
             .OnDelete(DeleteBehavior.Restrict);
 
         // ── 6. MealPlan (vlastník ApplicationUser) ───────────────────────────
         builder.Entity<MealPlan>()
-            .HasOne<ApplicationUser>()
+            .HasOne(typeof(ApplicationUser), nameof(MealPlan.Owner))
             .WithMany()
-            .HasForeignKey(mp => mp.OwnerId)
+            .HasForeignKey(nameof(MealPlan.OwnerId))
             .OnDelete(DeleteBehavior.Cascade);
 
         // ── 7. MealPlanEntry (vazba na MealPlan a Recipe) ────────────────────

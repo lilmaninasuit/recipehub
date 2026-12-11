@@ -1,3 +1,5 @@
+using RecipeHub.Domain.Interfaces;
+
 namespace RecipeHub.Domain.Entities;
 
 /// <summary>
@@ -24,4 +26,7 @@ public class Comment
     /// ID uživatele z Identity systému (string).
     /// </summary>
     public string AuthorId { get; set; } = string.Empty;
+
+    /// <summary>Navigační vlastnost na autora komentáře (přes doménové rozhraní IUser).</summary>
+    public IUser? Author { get; set; }
 }

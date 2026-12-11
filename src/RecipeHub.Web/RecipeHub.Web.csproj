@@ -10,7 +10,7 @@
 
   <ItemGroup>
     <!-- Pouze pro spuštění CLI migrací ze startup projektu -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.8" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Identity;
-using RecipeHub.Application.DTOs.Auth;
 using RecipeHub.Application.Interfaces.Services;
+using RecipeHub.Application.Models;
 using RecipeHub.Domain.Constants;
 using RecipeHub.Infrastructure.Identity;
 
-namespace RecipeHub.Infrastructure.Services;
+namespace RecipeHub.Application.Services;
 
 /// <summary>
 /// Implementace autentizační služby nad ASP.NET Core Identity.
@@ -25,19 +25,19 @@ public class AuthService : IAuthService
         _roleManager = roleManager;
     }
 
-    public async Task<AuthResultDto> RegisterAsync(RegisterDto dto)
+    public async Task<AuthResult> RegisterAsync(string email, string password, string? displayName)
     {
         var user = new ApplicationUser
         {
-            UserName = dto.Email,
-            Email = dto.Email,
-            DisplayName = string.IsNullOrWhiteSpace(dto.DisplayName) ? null : dto.DisplayName.Trim()
+            UserName = email,
+            Email = email,
+            DisplayName = string.IsNullOrWhiteSpace(displayName) ? null : displayName.Trim()
         };
 
-        var createResult = await _userManager.CreateAsync(user, dto.Password);
+        var createResult = await _userManager.CreateAsync(user, password);
         if (!createResult.Succeeded)
         {
-            return AuthResultDto.Failure(createResult.Errors.Select(e => e.Description));
+            return AuthResult.Failure(createResult.Errors.Select(e => e.Description));
         }
 
         // Každý nově registrovaný uživatel dostane výchozí roli User
@@ -49,32 +49,32 @@ public class AuthService : IAuthService
         var roleResult = await _userManager.AddToRoleAsync(user, Roles.User);
         if (!roleResult.Succeeded)
         {
-            return AuthResultDto.Failure(roleResult.Errors.Select(e => e.Description));
+            return AuthResult.Failure(roleResult.Errors.Select(e => e.Description));
         }
 
         await _signInManager.SignInAsync(user, isPersistent: false);
-        return AuthResultDto.Success();
+        return AuthResult.Success();
     }
 
-    public async Task<AuthResultDto> LoginAsync(LoginDto dto)
+    public async Task<AuthResult> LoginAsync(string email, string password, bool rememberMe)
     {
         var result = await _signInManager.PasswordSignInAsync(
-            userName: dto.Email,
-            password: dto.Password,
-            isPersistent: dto.RememberMe,
+            userName: email,
+            password: password,
+            isPersistent: rememberMe,
             lockoutOnFailure: false);
 
         if (result.Succeeded)
         {
-            return AuthResultDto.Success();
+            return AuthResult.Success();
         }
 
         if (result.IsLockedOut)
         {
-            return AuthResultDto.Failure("Účet je dočasně uzamčen.");
+            return AuthResult.Failure("Účet je dočasně uzamčen.");
         }
 
-        return AuthResultDto.Failure("Neplatný e-mail nebo heslo.");
+        return AuthResult.Failure("Neplatný e-mail nebo heslo.");
     }
 
     public async Task LogoutAsync()

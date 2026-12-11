@@ -1,4 +1,4 @@
-using RecipeHub.Application.DTOs;
+using RecipeHub.Domain.Entities;
 
 namespace RecipeHub.Application.Interfaces.Services;
 
@@ -7,6 +7,6 @@ namespace RecipeHub.Application.Interfaces.Services;
 /// </summary>
 public interface ICategoryService
 {
-    Task<IEnumerable<CategoryDto>> GetAllAsync();
-    Task<CategoryDto?> GetByIdAsync(int id);
+    Task<IEnumerable<Category>> GetAllAsync();
+    Task<Category?> GetByIdAsync(int id);
 }

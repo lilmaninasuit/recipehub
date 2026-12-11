@@ -1,3 +1,5 @@
+using RecipeHub.Domain.Interfaces;
+
 namespace RecipeHub.Domain.Entities;
 
 /// <summary>
@@ -22,5 +24,8 @@ public class MealPlan
     public string OwnerId { get; set; } = string.Empty;
 
     // ── Navigační vlastnosti ──────────────────────────────────────────────────
+    /// <summary>Navigační vlastnost na vlastníka jídelníčku (přes doménové rozhraní IUser).</summary>
+    public IUser? Owner { get; set; }
+
     public ICollection<MealPlanEntry> Entries { get; set; } = new List<MealPlanEntry>();
 }

@@ -1,4 +1,4 @@
-namespace RecipeHub.Application.Interfaces.Repositories;
+namespace RecipeHub.Domain.Interfaces.Repositories;
 
 /// <summary>
 /// Generické rozhraní repozitáře pro přístup k datům entit.

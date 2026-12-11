@@ -1,4 +1,4 @@
-using RecipeHub.Application.DTOs.Auth;
+using RecipeHub.Application.Models;
 
 namespace RecipeHub.Application.Interfaces.Services;
 
@@ -8,7 +8,7 @@ namespace RecipeHub.Application.Interfaces.Services;
 /// </summary>
 public interface IAuthService
 {
-    Task<AuthResultDto> RegisterAsync(RegisterDto dto);
-    Task<AuthResultDto> LoginAsync(LoginDto dto);
+    Task<AuthResult> RegisterAsync(string email, string password, string? displayName);
+    Task<AuthResult> LoginAsync(string email, string password, bool rememberMe);
     Task LogoutAsync();
 }

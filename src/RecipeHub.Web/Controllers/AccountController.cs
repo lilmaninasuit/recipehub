@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using RecipeHub.Application.DTOs.Auth;
 using RecipeHub.Application.Interfaces.Services;
 using RecipeHub.Web.Models.Account;
 
@@ -43,12 +42,7 @@ public class AccountController : Controller
             return View(model);
         }
 
-        var result = await _authService.LoginAsync(new LoginDto
-        {
-            Email = model.Email,
-            Password = model.Password,
-            RememberMe = model.RememberMe
-        });
+        var result = await _authService.LoginAsync(model.Email, model.Password, model.RememberMe);
 
         if (result.Succeeded)
         {
@@ -87,12 +81,7 @@ public class AccountController : Controller
             return View(model);
         }
 
-        var result = await _authService.RegisterAsync(new RegisterDto
-        {
-            Email = model.Email,
-            Password = model.Password,
-            DisplayName = model.DisplayName
-        });
+        var result = await _authService.RegisterAsync(model.Email, model.Password, model.DisplayName);
 
         if (result.Succeeded)
         {

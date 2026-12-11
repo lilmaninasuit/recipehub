@@ -1,4 +1,5 @@
 using RecipeHub.Domain.Enums;
+using RecipeHub.Domain.Interfaces;
 
 namespace RecipeHub.Domain.Entities;
 
@@ -54,6 +55,9 @@ public class Recipe
     // ── Navigační vlastnosti ──────────────────────────────────────────────────
 
     public Category? Category { get; set; }
+
+    /// <summary>Navigační vlastnost na autora receptu (přes doménové rozhraní IUser).</summary>
+    public IUser? Author { get; set; }
 
     public ICollection<RecipeIngredient> RecipeIngredients { get; set; } = new List<RecipeIngredient>();
 

@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using RecipeHub.Application.Interfaces.Repositories;
+using RecipeHub.Domain.Interfaces.Repositories;
 using RecipeHub.Infrastructure.Data;
 
 namespace RecipeHub.Infrastructure.Repositories;

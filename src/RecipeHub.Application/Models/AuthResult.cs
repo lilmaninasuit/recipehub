@@ -1,22 +1,22 @@
-namespace RecipeHub.Application.DTOs.Auth;
+namespace RecipeHub.Application.Models;
 
 /// <summary>
 /// Výsledek autentizační operace (registrace nebo přihlášení).
 /// </summary>
-public class AuthResultDto
+public class AuthResult
 {
     public bool Succeeded { get; init; }
     public IReadOnlyList<string> Errors { get; init; } = Array.Empty<string>();
 
-    public static AuthResultDto Success() => new() { Succeeded = true };
+    public static AuthResult Success() => new() { Succeeded = true };
 
-    public static AuthResultDto Failure(params string[] errors) => new()
+    public static AuthResult Failure(params string[] errors) => new()
     {
         Succeeded = false,
         Errors = errors
     };
 
-    public static AuthResultDto Failure(IEnumerable<string> errors) => new()
+    public static AuthResult Failure(IEnumerable<string> errors) => new()
     {
         Succeeded = false,
         Errors = errors.ToArray()
