@@ -11,8 +11,6 @@
   <ItemGroup>
     <!-- Pouze pro spuštění CLI migrací ze startup projektu -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.8" PrivateAssets="all" />
-    <!-- Identity UI (Razor Pages pro přihlášení/registraci) -->
-    <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.8" />
   </ItemGroup>
 
   <ItemGroup>

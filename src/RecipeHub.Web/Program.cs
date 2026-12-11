@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using RecipeHub.Application.Interfaces.Repositories;
+using RecipeHub.Application.Interfaces.Services;
 using RecipeHub.Infrastructure.Data;
 using RecipeHub.Infrastructure.Identity;
 using RecipeHub.Infrastructure.Repositories;
+using RecipeHub.Infrastructure.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,12 +30,19 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddEntityFrameworkStores<RecipeHubDbContext>()
 .AddDefaultTokenProviders();
 
-// ── 3. Generický Repository pattern (DI registrace) ─────────────────────────
-builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+// Konfigurace cest autentizační cookie pro vlastní AccountController
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+});
 
-// ── 4. MVC a Razor Pages ────────────────────────────────────────────────────
+// ── 3. Generický Repository pattern a aplikační služby (DI registrace) ──────
+builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+builder.Services.AddScoped<IAuthService, AuthService>();
+
+// ── 4. MVC ───────────────────────────────────────────────────────────────────
 builder.Services.AddControllersWithViews();
-builder.Services.AddRazorPages();
 
 var app = builder.Build();
 
@@ -62,8 +71,5 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
-app.MapRazorPages()
-   .WithStaticAssets();
 
 app.Run();
