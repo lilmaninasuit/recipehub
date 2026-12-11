@@ -46,7 +46,10 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// ── 5. HTTP request pipeline ────────────────────────────────────────────────
+// ── 5. Inicializace databáze a seed dat při startu ──────────────────────────
+await DbInitializer.SeedAsync(app.Services, app.Configuration);
+
+// ── 6. HTTP request pipeline ────────────────────────────────────────────────
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
