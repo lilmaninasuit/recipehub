@@ -1,0 +1,32 @@
+@using RecipeHub.Web.Helpers
+@model RecipeHub.Domain.Entities.Recipe
+
+@{
+    ViewData["Title"] = "Smazat recept";
+}
+
+<h1 class="h2 text-danger mb-3">Smazat recept</h1>
+
+<div class="alert alert-warning">
+    Opravdu chcete trvale smazat recept <strong>@Model.Title</strong>? Tuto akci nelze vrátit zpět.
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Kategorie</dt>
+            <dd class="col-sm-9">@(Model.Category?.Name ?? "Bez kategorie")</dd>
+
+            <dt class="col-sm-3">Obtížnost</dt>
+            <dd class="col-sm-9">@Model.Difficulty.ToCzechName()</dd>
+
+            <dt class="col-sm-3">Doba přípravy</dt>
+            <dd class="col-sm-9">@Model.PreparationMinutes min</dd>
+        </dl>
+    </div>
+</div>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+    <button type="submit" class="btn btn-danger">Ano, smazat recept</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Zrušit</a>
+</form>

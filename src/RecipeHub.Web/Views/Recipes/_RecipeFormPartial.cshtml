@@ -1,0 +1,123 @@
+@using RecipeHub.Domain.Enums
+@using RecipeHub.Web.Helpers
+@model RecipeHub.Web.Models.Recipes.RecipeFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="row g-3">
+    <div class="col-md-8">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="CategoryId" class="form-label"></label>
+        <select asp-for="CategoryId" asp-items="Model.AvailableCategories" class="form-select">
+            <option value="">-- Vyberte kategorii --</option>
+        </select>
+        <span asp-validation-for="CategoryId" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" rows="2" class="form-control" placeholder="Stručný popis jídla..."></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="PreparationMinutes" class="form-label"></label>
+        <input asp-for="PreparationMinutes" type="number" min="1" max="1440" class="form-control" />
+        <span asp-validation-for="PreparationMinutes" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Difficulty" class="form-label"></label>
+        <select asp-for="Difficulty" class="form-select">
+            @foreach (Difficulty diff in Enum.GetValues<Difficulty>())
+            {
+                <option value="@diff">@diff.ToCzechName()</option>
+            }
+        </select>
+        <span asp-validation-for="Difficulty" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="ImageUrl" class="form-label"></label>
+        <input asp-for="ImageUrl" class="form-control" placeholder="https://..." />
+        <span asp-validation-for="ImageUrl" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Instructions" class="form-label"></label>
+        <textarea asp-for="Instructions" rows="5" class="form-control"
+                  placeholder="Popište podrobný postup přípravy (alespoň 10 slov)..."></textarea>
+        <div class="form-text">Postup přípravy musí obsahovat alespoň 10 slov (serverová i klientská validace).</div>
+        <span asp-validation-for="Instructions" class="text-danger"></span>
+    </div>
+
+    @if (Model.AvailableDietaryPreferences.Count > 0)
+    {
+        <div class="col-12">
+            <label asp-for="SelectedDietaryPreferenceIds" class="form-label d-block"></label>
+            <div class="d-flex flex-wrap gap-3">
+                @foreach (var pref in Model.AvailableDietaryPreferences)
+                {
+                    var isChecked = Model.SelectedDietaryPreferenceIds.Contains(pref.Id);
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox"
+                               name="SelectedDietaryPreferenceIds" value="@pref.Id"
+                               id="diet_@pref.Id" checked="@isChecked" />
+                        <label class="form-check-label" for="diet_@pref.Id">@pref.Name</label>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <label class="form-label mb-0 fw-semibold">Ingredience</label>
+            <button type="button" id="add-ingredient-btn" class="btn btn-sm btn-outline-primary">
+                + Přidat ingredienci
+            </button>
+        </div>
+
+        <div id="ingredients-container" class="d-flex flex-column gap-2">
+            @for (var i = 0; i < Model.Ingredients.Count; i++)
+            {
+                <div class="row g-2 align-items-start ingredient-row">
+                    <div class="col-md-5">
+                        <select name="Ingredients[@i].IngredientId" class="form-select ingredient-select">
+                            <option value="0">-- Vyberte ingredienci --</option>
+                            @foreach (var ing in Model.AvailableIngredients)
+                            {
+                                var selected = Model.Ingredients[i].IngredientId.ToString() == ing.Value;
+                                <option value="@ing.Value" selected="@selected">@ing.Text</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Ingredients[i].IngredientId" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-3">
+                        <input name="Ingredients[@i].Quantity"
+                               value="@Model.Ingredients[i].Quantity.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                               type="number" step="0.01" min="0.01" class="form-control ingredient-qty" placeholder="Množství" />
+                        <span asp-validation-for="Ingredients[i].Quantity" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-3">
+                        <input name="Ingredients[@i].Unit"
+                               value="@Model.Ingredients[i].Unit"
+                               type="text" maxlength="50" class="form-control ingredient-unit" placeholder="Jednotka (g, ml, ks)" />
+                        <span asp-validation-for="Ingredients[i].Unit" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-1 d-grid">
+                        <button type="button" class="btn btn-outline-danger remove-ingredient-btn" title="Odebrat">&times;</button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,57 @@
+<script>
+    (function () {
+        var container = document.getElementById("ingredients-container");
+        var addButton = document.getElementById("add-ingredient-btn");
+        if (!container || !addButton) return;
+
+        function reindexRows() {
+            var rows = container.querySelectorAll(".ingredient-row");
+            rows.forEach(function (row, idx) {
+                var select = row.querySelector(".ingredient-select");
+                var qty = row.querySelector(".ingredient-qty");
+                var unit = row.querySelector(".ingredient-unit");
+
+                if (select) select.name = "Ingredients[" + idx + "].IngredientId";
+                if (qty) qty.name = "Ingredients[" + idx + "].Quantity";
+                if (unit) unit.name = "Ingredients[" + idx + "].Unit";
+            });
+        }
+
+        addButton.addEventListener("click", function () {
+            var firstRow = container.querySelector(".ingredient-row");
+            if (!firstRow) return;
+
+            var clone = firstRow.cloneNode(true);
+            var select = clone.querySelector(".ingredient-select");
+            var qty = clone.querySelector(".ingredient-qty");
+            var unit = clone.querySelector(".ingredient-unit");
+
+            if (select) select.value = "0";
+            if (qty) qty.value = "1";
+            if (unit) unit.value = "";
+
+            clone.querySelectorAll(".text-danger").forEach(function (span) {
+                span.textContent = "";
+            });
+
+            container.appendChild(clone);
+            reindexRows();
+        });
+
+        container.addEventListener("click", function (e) {
+            if (!e.target.classList.contains("remove-ingredient-btn")) return;
+
+            var rows = container.querySelectorAll(".ingredient-row");
+            if (rows.length <= 1) {
+                var row = rows[0];
+                row.querySelector(".ingredient-select").value = "0";
+                row.querySelector(".ingredient-qty").value = "1";
+                row.querySelector(".ingredient-unit").value = "";
+                return;
+            }
+
+            e.target.closest(".ingredient-row").remove();
+            reindexRows();
+        });
+    })();
+</script>

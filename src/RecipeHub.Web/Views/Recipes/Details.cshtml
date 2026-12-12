@@ -1,0 +1,148 @@
+@using RecipeHub.Web.Helpers
+@model RecipeHub.Web.Models.Recipes.RecipeDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Recipe.Title;
+    var authorLabel = Model.Recipe.Author?.DisplayName ?? Model.Recipe.Author?.Email ?? "Neznámý autor";
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">&larr; Zpět na seznam receptů</a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    @if (!string.IsNullOrWhiteSpace(Model.Recipe.ImageUrl))
+    {
+        <img src="@Model.Recipe.ImageUrl" class="card-img-top object-fit-cover" style="max-height: 360px;" alt="@Model.Recipe.Title" />
+    }
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+            <div>
+                <span class="badge bg-secondary me-1">@(Model.Recipe.Category?.Name ?? "Bez kategorie")</span>
+                <span class="badge @Model.Recipe.Difficulty.ToBadgeClass() me-1">@Model.Recipe.Difficulty.ToCzechName()</span>
+                <span class="badge bg-light text-dark border">@Model.Recipe.PreparationMinutes min</span>
+            </div>
+
+            @if (Model.CanEdit)
+            {
+                <div class="d-flex gap-2">
+                    <a asp-action="Edit" asp-route-id="@Model.Recipe.Id" class="btn btn-sm btn-outline-primary">Upravit</a>
+                    <a asp-action="Delete" asp-route-id="@Model.Recipe.Id" class="btn btn-sm btn-outline-danger">Smazat</a>
+                </div>
+            }
+        </div>
+
+        <h1 class="h2 mb-2">@Model.Recipe.Title</h1>
+        <p class="text-muted small mb-3">
+            Autor: <strong>@authorLabel</strong> &bull; Vytvořeno @Model.Recipe.CreatedAt.ToLocalTime().ToString("d. M. yyyy")
+        </p>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Recipe.Description))
+        {
+            <p class="lead fs-6">@Model.Recipe.Description</p>
+        }
+
+        @if (Model.Recipe.RecipeDietaryPreferences.Count > 0)
+        {
+            <div class="d-flex flex-wrap gap-1 mb-3">
+                @foreach (var rdp in Model.Recipe.RecipeDietaryPreferences)
+                {
+                    if (rdp.DietaryPreference is not null)
+                    {
+                        <span class="badge bg-info text-dark">@rdp.DietaryPreference.Name</span>
+                    }
+                }
+            </div>
+        }
+
+        <div class="row g-4 mt-1">
+            <div class="col-md-4">
+                <h2 class="h5">Ingredience</h2>
+                @if (Model.Recipe.RecipeIngredients.Count == 0)
+                {
+                    <p class="text-muted">Žádné ingredience nejsou uvedeny.</p>
+                }
+                else
+                {
+                    <ul class="list-group">
+                        @foreach (var ri in Model.Recipe.RecipeIngredients)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>@(ri.Ingredient?.Name ?? "Neznámá ingredience")</span>
+                                <span class="text-muted">@ri.Quantity.ToString("0.##") @ri.Unit</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+
+            <div class="col-md-8">
+                <h2 class="h5">Postup přípravy</h2>
+                <div class="p-3 bg-light rounded border" style="white-space: pre-line;">@Model.Recipe.Instructions</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="card shadow-sm">
+    <div class="card-body">
+        <h2 class="h4 mb-3">Komentáře (@Model.Recipe.Comments.Count)</h2>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <form asp-action="AddComment" method="post" class="mb-4">
+                <input type="hidden" name="recipeId" value="@Model.Recipe.Id" />
+                <div class="mb-2">
+                    <label for="newCommentContent" class="form-label">Přidat komentář</label>
+                    <textarea id="newCommentContent" name="newCommentContent" rows="3"
+                              class="form-control" maxlength="1000" required
+                              placeholder="Napište svůj názor nebo tip k receptu..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Odeslat komentář</button>
+            </form>
+        }
+        else
+        {
+            <div class="alert alert-light border mb-4">
+                Pro přidání komentáře se prosím <a asp-controller="Account" asp-action="Login">přihlaste</a>.
+            </div>
+        }
+
+        @if (Model.Recipe.Comments.Count == 0)
+        {
+            <p class="text-muted mb-0">Zatím žádné komentáře.</p>
+        }
+        else
+        {
+            <div class="list-group list-group-flush">
+                @foreach (var comment in Model.Recipe.Comments.OrderByDescending(c => c.CreatedAt))
+                {
+                    var commentAuthor = comment.Author?.DisplayName ?? comment.Author?.Email ?? "Neznámý uživatel";
+                    var canDeleteComment = Model.CurrentUserId is not null &&
+                                           (comment.AuthorId == Model.CurrentUserId || Model.IsAdmin);
+
+                    <div class="list-group-item px-0">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div>
+                                <strong>@commentAuthor</strong>
+                                <small class="text-muted ms-2">@comment.CreatedAt.ToLocalTime().ToString("d. M. yyyy HH:mm")</small>
+                                <p class="mb-0 mt-1" style="white-space: pre-line;">@comment.Content</p>
+                            </div>
+                            @if (canDeleteComment)
+                            {
+                                <form asp-action="DeleteComment" method="post" class="ms-2">
+                                    <input type="hidden" name="commentId" value="@comment.Id" />
+                                    <input type="hidden" name="recipeId" value="@Model.Recipe.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            onclick="return confirm('Opravdu chcete tento komentář smazat?');">
+                                        Smazat
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>

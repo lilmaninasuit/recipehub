@@ -1,0 +1,120 @@
+@using RecipeHub.Web.Helpers
+@model RecipeHub.Web.Models.Recipes.RecipeListViewModel
+
+@{
+    ViewData["Title"] = "Recepty";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h2 mb-0">Recepty</h1>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Přidat recept</a>
+    }
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form asp-action="Index" method="get" class="row g-3">
+            <div class="col-md-5">
+                <label for="searchTerm" class="form-label">Hledat podle názvu, popisu nebo ingredience</label>
+                <input type="text" id="searchTerm" name="searchTerm" value="@Model.SearchTerm"
+                       class="form-control" placeholder="Např. česnek, polévka, kuřecí..." />
+            </div>
+
+            <div class="col-md-4">
+                <label for="categoryId" class="form-label">Kategorie</label>
+                <select id="categoryId" name="categoryId" class="form-select">
+                    <option value="">-- Všechny kategorie --</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.Id" selected="@(Model.SelectedCategoryId == category.Id)">
+                            @category.Name
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-3 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">Filtrovat</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+            </div>
+
+            @if (Model.DietaryPreferences.Count > 0)
+            {
+                <div class="col-12">
+                    <span class="form-label d-block mb-1">Stravovací preference</span>
+                    <div class="d-flex flex-wrap gap-3">
+                        @foreach (var pref in Model.DietaryPreferences)
+                        {
+                            var isChecked = Model.SelectedDietaryPreferenceIds.Contains(pref.Id);
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox"
+                                       name="dietaryPreferenceIds" value="@pref.Id"
+                                       id="pref_@pref.Id" checked="@isChecked" />
+                                <label class="form-check-label" for="pref_@pref.Id">@pref.Name</label>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </form>
+    </div>
+</div>
+
+@if (Model.Recipes.Count == 0)
+{
+    <div class="alert alert-info">
+        Zadaným filtrům neodpovídá žádný recept.
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var recipe in Model.Recipes)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    @if (!string.IsNullOrWhiteSpace(recipe.ImageUrl))
+                    {
+                        <img src="@recipe.ImageUrl" class="card-img-top object-fit-cover" style="height: 190px;" alt="@recipe.Title" />
+                    }
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <span class="badge bg-secondary">@(recipe.Category?.Name ?? "Bez kategorie")</span>
+                            <span class="badge @recipe.Difficulty.ToBadgeClass()">@recipe.Difficulty.ToCzechName()</span>
+                        </div>
+
+                        <h2 class="h5 card-title">@recipe.Title</h2>
+
+                        @if (!string.IsNullOrWhiteSpace(recipe.Description))
+                        {
+                            <p class="card-text text-muted small">@recipe.Description</p>
+                        }
+
+                        @if (recipe.RecipeDietaryPreferences.Count > 0)
+                        {
+                            <div class="d-flex flex-wrap gap-1 mb-2">
+                                @foreach (var rdp in recipe.RecipeDietaryPreferences)
+                                {
+                                    if (rdp.DietaryPreference is not null)
+                                    {
+                                        <span class="badge bg-info text-dark">@rdp.DietaryPreference.Name</span>
+                                    }
+                                }
+                            </div>
+                        }
+
+                        <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                @recipe.PreparationMinutes min
+                                &bull; @(recipe.Author?.DisplayName ?? recipe.Author?.Email ?? "Neznámý autor")
+                            </small>
+                            <a asp-action="Details" asp-route-id="@recipe.Id" class="btn btn-sm btn-outline-primary">Detail</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
