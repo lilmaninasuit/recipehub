@@ -1,2 +1,21 @@
 ﻿<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
 <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+<script>
+    // Klientský adaptér pro vlastní validační atribut [MinWords]
+    (function ($) {
+        if (!$.validator || !$.validator.unobtrusive) {
+            return;
+        }
+
+        $.validator.addMethod("minwords", function (value, element, params) {
+            if (!value || !value.trim()) {
+                return true; // Povinnost řeší [Required]
+            }
+
+            var words = value.trim().split(/\s+/).filter(function (w) { return w.length > 0; });
+            return words.length >= parseInt(params, 10);
+        });
+
+        $.validator.unobtrusive.adapters.addSingleVal("minwords", "count");
+    })(jQuery);
+</script>
