@@ -1,0 +1,16 @@
+@model RecipeHub.Domain.Entities.MealPlan
+
+@{
+    ViewData["Title"] = "Smazat jídelníček";
+}
+
+<h1 class="h2 text-danger mb-3">Smazat jídelníček</h1>
+
+<div class="alert alert-warning">
+    Opravdu chcete smazat jídelníček <strong>@Model.Name</strong> včetně všech naplánovaných jídel (@Model.Entries.Count)?
+</div>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+    <button type="submit" class="btn btn-danger">Ano, smazat jídelníček</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Zrušit</a>
+</form>

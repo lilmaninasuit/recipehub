@@ -1,0 +1,121 @@
+@using RecipeHub.Web.Helpers
+@using RecipeHub.Web.Models.MealPlans
+@model MealPlanDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.MealPlan.Name;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary mb-2">&larr; Zpět na moje jídelníčky</a>
+        <h1 class="h2 mb-0">@Model.MealPlan.Name</h1>
+        <p class="text-muted mb-0">Začátek týdne: <strong>@Model.MealPlan.WeekStart.ToString("d. M. yyyy")</strong></p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.MealPlan.Id" class="btn btn-outline-primary btn-sm">Upravit název / datum</a>
+        <a asp-action="Delete" asp-route-id="@Model.MealPlan.Id" class="btn btn-outline-danger btn-sm">Smazat jídelníček</a>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-light fw-semibold">Přidat jídlo do jídelníčku</div>
+    <div class="card-body">
+        <form asp-action="AddEntry" method="post" class="row g-3 align-items-end">
+            <input asp-for="NewEntry.MealPlanId" type="hidden" />
+
+            <div class="col-md-3">
+                <label asp-for="NewEntry.DayOfWeek" class="form-label"></label>
+                <select asp-for="NewEntry.DayOfWeek" class="form-select">
+                    @foreach (var day in MealPlanDetailsViewModel.OrderedDays)
+                    {
+                        <option value="@day">@day.ToCzechName()</option>
+                    }
+                </select>
+                <span asp-validation-for="NewEntry.DayOfWeek" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="NewEntry.MealType" class="form-label"></label>
+                <select asp-for="NewEntry.MealType" class="form-select">
+                    @foreach (var mealType in MealPlanDetailsViewModel.MealTypes)
+                    {
+                        <option value="@mealType">@mealType</option>
+                    }
+                </select>
+                <span asp-validation-for="NewEntry.MealType" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="NewEntry.RecipeId" class="form-label"></label>
+                <select asp-for="NewEntry.RecipeId" asp-items="Model.AvailableRecipes" class="form-select">
+                    <option value="">-- Vyberte recept --</option>
+                </select>
+                <span asp-validation-for="NewEntry.RecipeId" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary">+ Přidat</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row row-cols-1 row-cols-md-2 g-3">
+    @foreach (var day in MealPlanDetailsViewModel.OrderedDays)
+    {
+        var dayEntries = Model.MealPlan.Entries
+            .Where(e => e.DayOfWeek == day)
+            .OrderBy(e => MealPlanDetailsViewModel.MealTypes.ToList().IndexOf(e.MealType))
+            .ThenBy(e => e.MealType)
+            .ToList();
+
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <strong>@day.ToCzechName()</strong>
+                    <span class="badge bg-secondary">@dayEntries.Count</span>
+                </div>
+                <div class="card-body">
+                    @if (dayEntries.Count == 0)
+                    {
+                        <p class="text-muted small mb-0">Žádné naplánované jídlo.</p>
+                    }
+                    else
+                    {
+                        <ul class="list-group list-group-flush">
+                            @foreach (var entry in dayEntries)
+                            {
+                                <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                                    <div>
+                                        <span class="badge bg-info text-dark me-1">@entry.MealType</span>
+                                        @if (entry.Recipe is not null)
+                                        {
+                                            <a asp-controller="Recipes" asp-action="Details" asp-route-id="@entry.RecipeId"
+                                               class="fw-semibold text-decoration-none">
+                                                @entry.Recipe.Title
+                                            </a>
+                                            @if (entry.Recipe.Category is not null)
+                                            {
+                                                <small class="text-muted ms-1">(@entry.Recipe.Category.Name)</small>
+                                            }
+                                        }
+                                    </div>
+                                    <form asp-action="RemoveEntry" method="post">
+                                        <input type="hidden" name="entryId" value="@entry.Id" />
+                                        <input type="hidden" name="mealPlanId" value="@Model.MealPlan.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Odebrat">&times;</button>
+                                    </form>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
