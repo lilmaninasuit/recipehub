@@ -1,0 +1,27 @@
+@model RecipeHub.Web.Models.Recipes.RecipeFormViewModel
+
+@{
+    ViewData["Title"] = "Upravit recept (Administrace)";
+}
+
+<h1 class="h2 mb-3">Upravit recept</h1>
+<partial name="~/Areas/Admin/Views/Shared/_AdminNavPartial.cshtml" />
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <input asp-for="Id" type="hidden" />
+            <partial name="~/Views/Recipes/_RecipeFormPartial.cshtml" model="Model" />
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Uložit změny</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Zpět</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <partial name="~/Views/Recipes/_RecipeIngredientsScriptPartial.cshtml" />
+}

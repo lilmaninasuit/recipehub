@@ -1,0 +1,38 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+
+<ul class="nav nav-pills flex-wrap gap-1 mb-4 pb-2 border-bottom">
+    <li class="nav-item">
+        <a class="nav-link @(currentController == "Home" ? "active" : "")"
+           asp-area="Admin" asp-controller="Home" asp-action="Index">Přehled</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(currentController == "Categories" ? "active" : "")"
+           asp-area="Admin" asp-controller="Categories" asp-action="Index">Kategorie</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(currentController == "Ingredients" ? "active" : "")"
+           asp-area="Admin" asp-controller="Ingredients" asp-action="Index">Ingredience</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(currentController == "DietaryPreferences" ? "active" : "")"
+           asp-area="Admin" asp-controller="DietaryPreferences" asp-action="Index">Stravovací preference</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(currentController == "Recipes" ? "active" : "")"
+           asp-area="Admin" asp-controller="Recipes" asp-action="Index">Recepty</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(currentController == "Comments" ? "active" : "")"
+           asp-area="Admin" asp-controller="Comments" asp-action="Index">Komentáře</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(currentController == "MealPlans" ? "active" : "")"
+           asp-area="Admin" asp-controller="MealPlans" asp-action="Index">Jídelníčky</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(currentController == "Users" ? "active" : "")"
+           asp-area="Admin" asp-controller="Users" asp-action="Index">Uživatelé</a>
+    </li>
+</ul>

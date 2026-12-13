@@ -1,0 +1,80 @@
+@model AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Administrace";
+}
+
+<h1 class="h2 mb-3">Administrace RecipeHub</h1>
+<partial name="~/Areas/Admin/Views/Shared/_AdminNavPartial.cshtml" />
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body d-flex flex-column">
+                <h2 class="h6 text-muted">Kategorie</h2>
+                <p class="display-6 fw-bold mb-3">@Model.CategoriesCount</p>
+                <a asp-area="Admin" asp-controller="Categories" asp-action="Index" class="btn btn-sm btn-outline-primary mt-auto">Spravovat</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body d-flex flex-column">
+                <h2 class="h6 text-muted">Ingredience</h2>
+                <p class="display-6 fw-bold mb-3">@Model.IngredientsCount</p>
+                <a asp-area="Admin" asp-controller="Ingredients" asp-action="Index" class="btn btn-sm btn-outline-primary mt-auto">Spravovat</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body d-flex flex-column">
+                <h2 class="h6 text-muted">Stravovací preference</h2>
+                <p class="display-6 fw-bold mb-3">@Model.DietaryPreferencesCount</p>
+                <a asp-area="Admin" asp-controller="DietaryPreferences" asp-action="Index" class="btn btn-sm btn-outline-primary mt-auto">Spravovat</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body d-flex flex-column">
+                <h2 class="h6 text-muted">Recepty</h2>
+                <p class="display-6 fw-bold mb-3">@Model.RecipesCount</p>
+                <a asp-area="Admin" asp-controller="Recipes" asp-action="Index" class="btn btn-sm btn-outline-primary mt-auto">Spravovat</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body d-flex flex-column">
+                <h2 class="h6 text-muted">Komentáře</h2>
+                <p class="display-6 fw-bold mb-3">@Model.CommentsCount</p>
+                <a asp-area="Admin" asp-controller="Comments" asp-action="Index" class="btn btn-sm btn-outline-primary mt-auto">Spravovat</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body d-flex flex-column">
+                <h2 class="h6 text-muted">Jídelníčky</h2>
+                <p class="display-6 fw-bold mb-3">@Model.MealPlansCount</p>
+                <a asp-area="Admin" asp-controller="MealPlans" asp-action="Index" class="btn btn-sm btn-outline-primary mt-auto">Spravovat</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body d-flex flex-column">
+                <h2 class="h6 text-muted">Uživatelé</h2>
+                <p class="display-6 fw-bold mb-3">@Model.UsersCount</p>
+                <a asp-area="Admin" asp-controller="Users" asp-action="Index" class="btn btn-sm btn-outline-primary mt-auto">Spravovat</a>
+            </div>
+        </div>
+    </div>
+</div>

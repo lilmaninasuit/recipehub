@@ -35,6 +35,12 @@
                                 <a class="nav-link text-dark" asp-area="" asp-controller="MealPlans" asp-action="Index">Moje jídelníčky</a>
                             </li>
                         }
+                        @if (User.IsInRole(RecipeHub.Domain.Constants.Roles.Admin))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-danger fw-semibold" asp-area="Admin" asp-controller="Home" asp-action="Index">Administrace</a>
+                            </li>
+                        }
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>

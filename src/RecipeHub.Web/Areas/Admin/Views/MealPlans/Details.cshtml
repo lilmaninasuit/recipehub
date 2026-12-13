@@ -1,0 +1,90 @@
+@using RecipeHub.Web.Helpers
+@using RecipeHub.Web.Models.MealPlans
+@model MealPlanDetailsViewModel
+
+@{
+    ViewData["Title"] = $"Položky jídelníčku: {Model.MealPlan.Name}";
+}
+
+<h1 class="h2 mb-1">@Model.MealPlan.Name</h1>
+<p class="text-muted mb-3">
+    Vlastník: <strong>@(Model.MealPlan.Owner?.DisplayName ?? Model.MealPlan.Owner?.Email ?? "-")</strong>
+    &bull; Začátek týdne: <strong>@Model.MealPlan.WeekStart.ToString("d. M. yyyy")</strong>
+</p>
+
+<partial name="~/Areas/Admin/Views/Shared/_AdminNavPartial.cshtml" />
+
+<div class="mb-3 d-flex gap-2">
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">&larr; Zpět na seznam jídelníčků</a>
+    <a asp-action="Edit" asp-route-id="@Model.MealPlan.Id" class="btn btn-sm btn-outline-primary">Upravit název / datum</a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-light fw-semibold">Přidat položku do jídelníčku</div>
+    <div class="card-body">
+        <form asp-action="AddEntry" method="post" class="row g-3 align-items-end">
+            <input asp-for="NewEntry.MealPlanId" type="hidden" />
+
+            <div class="col-md-3">
+                <label asp-for="NewEntry.DayOfWeek" class="form-label"></label>
+                <select asp-for="NewEntry.DayOfWeek" class="form-select">
+                    @foreach (var day in MealPlanDetailsViewModel.OrderedDays)
+                    {
+                        <option value="@day">@day.ToCzechName()</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="NewEntry.MealType" class="form-label"></label>
+                <select asp-for="NewEntry.MealType" class="form-select">
+                    @foreach (var mealType in MealPlanDetailsViewModel.MealTypes)
+                    {
+                        <option value="@mealType">@mealType</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="NewEntry.RecipeId" class="form-label"></label>
+                <select asp-for="NewEntry.RecipeId" asp-items="Model.AvailableRecipes" class="form-select">
+                    <option value="">-- Vyberte recept --</option>
+                </select>
+            </div>
+
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary">+ Přidat</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Den</th>
+                <th>Typ jídla</th>
+                <th>Recept</th>
+                <th class="text-end">Akce</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var entry in Model.MealPlan.Entries.OrderBy(e => MealPlanDetailsViewModel.OrderedDays.ToList().IndexOf(e.DayOfWeek)))
+            {
+                <tr>
+                    <td>@entry.DayOfWeek.ToCzechName()</td>
+                    <td>@entry.MealType</td>
+                    <td>@(entry.Recipe?.Title ?? $"Recept #{entry.RecipeId}")</td>
+                    <td class="text-end">
+                        <form asp-action="RemoveEntry" method="post" class="d-inline">
+                            <input type="hidden" name="entryId" value="@entry.Id" />
+                            <input type="hidden" name="mealPlanId" value="@Model.MealPlan.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Odebrat</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

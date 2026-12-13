@@ -1,10 +1,10 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using RecipeHub.Application.Interfaces.Services;
 using RecipeHub.Domain.Constants;
 using RecipeHub.Domain.Entities;
+using RecipeHub.Web.Helpers;
 using RecipeHub.Web.Models.Recipes;
 
 namespace RecipeHub.Web.Controllers;
@@ -85,7 +85,7 @@ public class RecipesController : Controller
             Ingredients = new List<RecipeIngredientInputViewModel> { new() }
         };
 
-        await PopulateLookupsAsync(model);
+        await RecipeFormHelper.PopulateLookupsAsync(model, _categoryService, _ingredientService, _preferenceService);
         return View(model);
     }
 
@@ -94,11 +94,11 @@ public class RecipesController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(RecipeFormViewModel model)
     {
-        var validIngredients = ValidateAndExtractIngredients(model);
+        var validIngredients = RecipeFormHelper.ValidateAndExtractIngredients(model, ModelState);
 
         if (!ModelState.IsValid)
         {
-            await PopulateLookupsAsync(model);
+            await RecipeFormHelper.PopulateLookupsAsync(model, _categoryService, _ingredientService, _preferenceService);
             return View(model);
         }
 
@@ -135,35 +135,9 @@ public class RecipesController : Controller
             return Forbid();
         }
 
-        var model = new RecipeFormViewModel
-        {
-            Id = recipe.Id,
-            Title = recipe.Title,
-            Description = recipe.Description,
-            Instructions = recipe.Instructions,
-            PreparationMinutes = recipe.PreparationMinutes,
-            Difficulty = recipe.Difficulty,
-            ImageUrl = recipe.ImageUrl,
-            CategoryId = recipe.CategoryId,
-            SelectedDietaryPreferenceIds = recipe.RecipeDietaryPreferences
-                .Select(rdp => rdp.DietaryPreferenceId)
-                .ToList(),
-            Ingredients = recipe.RecipeIngredients
-                .Select(ri => new RecipeIngredientInputViewModel
-                {
-                    IngredientId = ri.IngredientId,
-                    Quantity = ri.Quantity,
-                    Unit = ri.Unit
-                })
-                .ToList()
-        };
+        var model = RecipeFormHelper.MapToFormViewModel(recipe);
 
-        if (model.Ingredients.Count == 0)
-        {
-            model.Ingredients.Add(new RecipeIngredientInputViewModel());
-        }
-
-        await PopulateLookupsAsync(model);
+        await RecipeFormHelper.PopulateLookupsAsync(model, _categoryService, _ingredientService, _preferenceService);
         return View(model);
     }
 
@@ -177,10 +151,10 @@ public class RecipesController : Controller
             return BadRequest();
         }
 
-        var validIngredients = ValidateAndExtractIngredients(model);
+        var validIngredients = RecipeFormHelper.ValidateAndExtractIngredients(model, ModelState);
         if (!ModelState.IsValid)
         {
-            await PopulateLookupsAsync(model);
+            await RecipeFormHelper.PopulateLookupsAsync(model, _categoryService, _ingredientService, _preferenceService);
             return View(model);
         }
 
@@ -209,7 +183,7 @@ public class RecipesController : Controller
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.ErrorMessage ?? "Recept se nepodařilo upravit.");
-            await PopulateLookupsAsync(model);
+            await RecipeFormHelper.PopulateLookupsAsync(model, _categoryService, _ingredientService, _preferenceService);
             return View(model);
         }
 
@@ -305,71 +279,5 @@ public class RecipesController : Controller
     {
         var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         return currentUserId is not null && (authorId == currentUserId || User.IsInRole(Roles.Admin));
-    }
-
-    private List<(int IngredientId, decimal Quantity, string Unit)> ValidateAndExtractIngredients(RecipeFormViewModel model)
-    {
-        var extracted = new List<(int IngredientId, decimal Quantity, string Unit)>();
-
-        for (var i = 0; i < model.Ingredients.Count; i++)
-        {
-            var item = model.Ingredients[i];
-            var hasIngredient = item.IngredientId > 0;
-            var hasUnit = !string.IsNullOrWhiteSpace(item.Unit);
-
-            // Zcela prázdný řádek přeskočíme
-            if (!hasIngredient && !hasUnit)
-            {
-                continue;
-            }
-
-            if (!hasIngredient)
-            {
-                ModelState.AddModelError($"Ingredients[{i}].IngredientId", "Vyberte ingredienci.");
-            }
-
-            if (!hasUnit)
-            {
-                ModelState.AddModelError($"Ingredients[{i}].Unit", "Zadejte jednotku (např. g, ml, ks).");
-            }
-
-            if (item.Quantity <= 0)
-            {
-                ModelState.AddModelError($"Ingredients[{i}].Quantity", "Množství musí být větší než 0.");
-            }
-
-            if (hasIngredient && hasUnit && item.Quantity > 0)
-            {
-                extracted.Add((item.IngredientId, item.Quantity, item.Unit.Trim()));
-            }
-        }
-
-        if (extracted.Count == 0)
-        {
-            ModelState.AddModelError(string.Empty, "Recept musí obsahovat alespoň jednu platnou ingredienci.");
-        }
-
-        return extracted;
-    }
-
-    private async Task PopulateLookupsAsync(RecipeFormViewModel model)
-    {
-        var categories = await _categoryService.GetAllAsync();
-        var ingredients = await _ingredientService.GetAllAsync();
-        var preferences = await _preferenceService.GetAllAsync();
-
-        model.AvailableCategories = categories.Select(c => new SelectListItem
-        {
-            Value = c.Id.ToString(),
-            Text = c.Name
-        });
-
-        model.AvailableIngredients = ingredients.Select(i => new SelectListItem
-        {
-            Value = i.Id.ToString(),
-            Text = i.Name
-        });
-
-        model.AvailableDietaryPreferences = preferences;
     }
 }

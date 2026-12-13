@@ -1,0 +1,53 @@
+@model IReadOnlyList<RecipeHub.Domain.Entities.Comment>
+
+@{
+    ViewData["Title"] = "Správa komentářů";
+}
+
+<h1 class="h2 mb-3">Správa komentářů</h1>
+<partial name="~/Areas/Admin/Views/Shared/_AdminNavPartial.cshtml" />
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Recept</th>
+                <th>Autor</th>
+                <th>Obsah</th>
+                <th>Vytvořeno</th>
+                <th class="text-end">Akce</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        @if (item.Recipe is not null)
+                        {
+                            <a asp-area="" asp-controller="Recipes" asp-action="Details" asp-route-id="@item.RecipeId" class="text-decoration-none">
+                                @item.Recipe.Title
+                            </a>
+                        }
+                        else
+                        {
+                            <span>Recept #@item.RecipeId</span>
+                        }
+                    </td>
+                    <td>@(item.Author?.DisplayName ?? item.Author?.Email ?? "-")</td>
+                    <td style="max-width: 380px;">@item.Content</td>
+                    <td class="text-nowrap">@item.CreatedAt.ToLocalTime().ToString("d. M. yyyy HH:mm")</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Upravit</a>
+                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                    onclick="return confirm('Opravdu chcete tento komentář smazat?');">
+                                Smazat
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
