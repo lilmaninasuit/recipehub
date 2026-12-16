@@ -1,4 +1,5 @@
 @using RecipeHub.Web.Helpers
+@using RecipeHub.Domain.Enums
 @model RecipeHub.Web.Models.Recipes.RecipeListViewModel
 
 @{
@@ -16,13 +17,13 @@
 <div class="card shadow-sm mb-4">
     <div class="card-body">
         <form asp-action="Index" method="get" class="row g-3">
-            <div class="col-md-5">
+            <div class="col-md-4">
                 <label for="searchTerm" class="form-label">Hledat podle názvu, popisu nebo ingredience</label>
                 <input type="text" id="searchTerm" name="searchTerm" value="@Model.SearchTerm"
                        class="form-control" placeholder="Např. česnek, polévka, kuřecí..." />
             </div>
 
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <label for="categoryId" class="form-label">Kategorie</label>
                 <select id="categoryId" name="categoryId" class="form-select">
                     <option value="">-- Všechny kategorie --</option>
@@ -30,6 +31,19 @@
                     {
                         <option value="@category.Id" selected="@(Model.SelectedCategoryId == category.Id)">
                             @category.Name
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label for="difficulty" class="form-label">Obtížnost</label>
+                <select id="difficulty" name="difficulty" class="form-select">
+                    <option value="">-- Vše --</option>
+                    @foreach (var difficulty in Enum.GetValues<Difficulty>())
+                    {
+                        <option value="@difficulty" selected="@(Model.SelectedDifficulty == difficulty)">
+                            @difficulty.ToCzechName()
                         </option>
                     }
                 </select>

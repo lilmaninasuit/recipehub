@@ -1,6 +1,7 @@
 using RecipeHub.Application.Interfaces.Services;
 using RecipeHub.Application.Models;
 using RecipeHub.Domain.Entities;
+using RecipeHub.Domain.Enums;
 using RecipeHub.Domain.Interfaces.Repositories;
 
 namespace RecipeHub.Application.Services;
@@ -20,9 +21,10 @@ public class RecipeService : IRecipeService
     public async Task<IReadOnlyList<Recipe>> GetAllAsync(
         int? categoryId = null,
         IReadOnlyCollection<int>? dietaryPreferenceIds = null,
-        string? searchTerm = null)
+        string? searchTerm = null,
+        Difficulty? difficulty = null)
     {
-        return await _recipeRepository.GetAllWithDetailsAsync(categoryId, dietaryPreferenceIds, searchTerm);
+        return await _recipeRepository.GetAllWithDetailsAsync(categoryId, dietaryPreferenceIds, searchTerm, difficulty);
     }
 
     public async Task<Recipe?> GetByIdAsync(int id)

@@ -1,4 +1,5 @@
 using RecipeHub.Domain.Entities;
+using RecipeHub.Domain.Enums;
 
 namespace RecipeHub.Web.Models.Recipes;
 
@@ -9,6 +10,7 @@ public class RecipeListViewModel
 {
     public string? SearchTerm { get; set; }
     public int? SelectedCategoryId { get; set; }
+    public Difficulty? SelectedDifficulty { get; set; }
     public List<int> SelectedDietaryPreferenceIds { get; set; } = new();
 
     public IReadOnlyList<Category> Categories { get; set; } = Array.Empty<Category>();

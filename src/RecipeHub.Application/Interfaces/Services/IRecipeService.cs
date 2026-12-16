@@ -1,5 +1,6 @@
 using RecipeHub.Application.Models;
 using RecipeHub.Domain.Entities;
+using RecipeHub.Domain.Enums;
 
 namespace RecipeHub.Application.Interfaces.Services;
 
@@ -11,7 +12,8 @@ public interface IRecipeService
     Task<IReadOnlyList<Recipe>> GetAllAsync(
         int? categoryId = null,
         IReadOnlyCollection<int>? dietaryPreferenceIds = null,
-        string? searchTerm = null);
+        string? searchTerm = null,
+        Difficulty? difficulty = null);
 
     Task<Recipe?> GetByIdAsync(int id);
 

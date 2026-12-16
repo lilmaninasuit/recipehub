@@ -1,8 +1,7 @@
-using Microsoft.AspNetCore.Identity;
 using RecipeHub.Application.Interfaces.Services;
 using RecipeHub.Application.Models;
-using RecipeHub.Domain.Constants;
-using RecipeHub.Infrastructure.Identity;
+using RecipeHub.Domain.Interfaces;
+using RecipeHub.Domain.Enums;
 
 namespace RecipeHub.Application.Services;
 
@@ -11,74 +10,32 @@ namespace RecipeHub.Application.Services;
 /// </summary>
 public class AuthService : IAuthService
 {
-    private readonly UserManager<ApplicationUser> _userManager;
-    private readonly SignInManager<ApplicationUser> _signInManager;
-    private readonly RoleManager<IdentityRole> _roleManager;
+    private readonly IAuthenticationProvider _authenticationProvider;
 
-    public AuthService(
-        UserManager<ApplicationUser> userManager,
-        SignInManager<ApplicationUser> signInManager,
-        RoleManager<IdentityRole> roleManager)
+    public AuthService(IAuthenticationProvider authenticationProvider)
     {
-        _userManager = userManager;
-        _signInManager = signInManager;
-        _roleManager = roleManager;
+        _authenticationProvider = authenticationProvider;
     }
 
     public async Task<AuthResult> RegisterAsync(string email, string password, string? displayName)
     {
-        var user = new ApplicationUser
-        {
-            UserName = email,
-            Email = email,
-            DisplayName = string.IsNullOrWhiteSpace(displayName) ? null : displayName.Trim()
-        };
-
-        var createResult = await _userManager.CreateAsync(user, password);
-        if (!createResult.Succeeded)
-        {
-            return AuthResult.Failure(createResult.Errors.Select(e => e.Description));
-        }
-
-        // Každý nově registrovaný uživatel dostane výchozí roli User
-        if (!await _roleManager.RoleExistsAsync(Roles.User))
-        {
-            await _roleManager.CreateAsync(new IdentityRole(Roles.User));
-        }
-
-        var roleResult = await _userManager.AddToRoleAsync(user, Roles.User);
-        if (!roleResult.Succeeded)
-        {
-            return AuthResult.Failure(roleResult.Errors.Select(e => e.Description));
-        }
-
-        await _signInManager.SignInAsync(user, isPersistent: false);
-        return AuthResult.Success();
+        var result = await _authenticationProvider.RegisterAsync(email, password, displayName);
+        return result.Succeeded ? AuthResult.Success() : AuthResult.Failure(result.Errors);
     }
 
     public async Task<AuthResult> LoginAsync(string email, string password, bool rememberMe)
     {
-        var result = await _signInManager.PasswordSignInAsync(
-            userName: email,
-            password: password,
-            isPersistent: rememberMe,
-            lockoutOnFailure: false);
-
-        if (result.Succeeded)
+        var result = await _authenticationProvider.LoginAsync(email, password, rememberMe);
+        return result switch
         {
-            return AuthResult.Success();
-        }
-
-        if (result.IsLockedOut)
-        {
-            return AuthResult.Failure("Účet je dočasně uzamčen.");
-        }
-
-        return AuthResult.Failure("Neplatný e-mail nebo heslo.");
+            IdentitySignInStatus.Succeeded => AuthResult.Success(),
+            IdentitySignInStatus.LockedOut => AuthResult.Failure("Účet je dočasně uzamčen."),
+            _ => AuthResult.Failure("Neplatný e-mail nebo heslo.")
+        };
     }
 
-    public async Task LogoutAsync()
+    public Task LogoutAsync()
     {
-        await _signInManager.SignOutAsync();
+        return _authenticationProvider.LogoutAsync();
     }
 }

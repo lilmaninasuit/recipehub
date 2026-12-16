@@ -2,10 +2,12 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using RecipeHub.Application.Interfaces.Services;
 using RecipeHub.Application.Services;
+using RecipeHub.Domain.Interfaces;
 using RecipeHub.Domain.Interfaces.Repositories;
 using RecipeHub.Infrastructure.Data;
 using RecipeHub.Infrastructure.Identity;
 using RecipeHub.Infrastructure.Repositories;
+using RecipeHub.Infrastructure.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -42,6 +44,8 @@ builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddScoped<IRecipeRepository, RecipeRepository>();
 builder.Services.AddScoped<IMealPlanRepository, MealPlanRepository>();
 builder.Services.AddScoped<ICommentRepository, CommentRepository>();
+builder.Services.AddScoped<IAuthenticationProvider, IdentityAuthenticationProvider>();
+builder.Services.AddScoped<IUserAdministrationProvider, IdentityUserAdministrationProvider>();
 
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();

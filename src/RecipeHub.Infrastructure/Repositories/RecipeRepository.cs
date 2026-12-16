@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RecipeHub.Domain.Entities;
+using RecipeHub.Domain.Enums;
 using RecipeHub.Domain.Interfaces.Repositories;
 using RecipeHub.Infrastructure.Data;
 
@@ -17,7 +18,8 @@ public class RecipeRepository : Repository<Recipe>, IRecipeRepository
     public async Task<IReadOnlyList<Recipe>> GetAllWithDetailsAsync(
         int? categoryId = null,
         IReadOnlyCollection<int>? dietaryPreferenceIds = null,
-        string? searchTerm = null)
+        string? searchTerm = null,
+        Difficulty? difficulty = null)
     {
         IQueryable<Recipe> query = _context.Recipes
             .AsNoTracking()
@@ -26,11 +28,17 @@ public class RecipeRepository : Repository<Recipe>, IRecipeRepository
             .Include(r => r.RecipeIngredients)
                 .ThenInclude(ri => ri.Ingredient)
             .Include(r => r.RecipeDietaryPreferences)
-                .ThenInclude(rdp => rdp.DietaryPreference);
+                .ThenInclude(rdp => rdp.DietaryPreference)
+            .AsSplitQuery();
 
         if (categoryId.HasValue)
         {
             query = query.Where(r => r.CategoryId == categoryId.Value);
+        }
+
+        if (difficulty.HasValue)
+        {
+            query = query.Where(r => r.Difficulty == difficulty.Value);
         }
 
         if (dietaryPreferenceIds is { Count: > 0 })
@@ -67,6 +75,7 @@ public class RecipeRepository : Repository<Recipe>, IRecipeRepository
                 .ThenInclude(rdp => rdp.DietaryPreference)
             .Include(r => r.Comments)
                 .ThenInclude(c => c.Author)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(r => r.Id == id);
     }
 

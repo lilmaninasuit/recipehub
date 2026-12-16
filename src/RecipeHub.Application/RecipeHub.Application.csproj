@@ -6,7 +6,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\RecipeHub.Domain\RecipeHub.Domain.csproj" />
-    <ProjectReference Include="..\RecipeHub.Infrastructure\RecipeHub.Infrastructure.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

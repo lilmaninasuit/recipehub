@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using RecipeHub.Application.Interfaces.Services;
 using RecipeHub.Domain.Constants;
 using RecipeHub.Domain.Entities;
+using RecipeHub.Domain.Enums;
 using RecipeHub.Web.Helpers;
 using RecipeHub.Web.Models.Recipes;
 
@@ -36,17 +37,22 @@ public class RecipesController : Controller
 
     [HttpGet]
     [AllowAnonymous]
-    public async Task<IActionResult> Index(int? categoryId, int[]? dietaryPreferenceIds, string? searchTerm)
+    public async Task<IActionResult> Index(
+        int? categoryId,
+        int[]? dietaryPreferenceIds,
+        string? searchTerm,
+        Difficulty? difficulty)
     {
         var prefIds = dietaryPreferenceIds ?? Array.Empty<int>();
         var model = new RecipeListViewModel
         {
             SearchTerm = searchTerm,
             SelectedCategoryId = categoryId,
+            SelectedDifficulty = difficulty,
             SelectedDietaryPreferenceIds = prefIds.ToList(),
             Categories = await _categoryService.GetAllAsync(),
             DietaryPreferences = await _preferenceService.GetAllAsync(),
-            Recipes = await _recipeService.GetAllAsync(categoryId, prefIds, searchTerm)
+            Recipes = await _recipeService.GetAllAsync(categoryId, prefIds, searchTerm, difficulty)
         };
 
         return View(model);

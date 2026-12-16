@@ -1,4 +1,5 @@
 using RecipeHub.Domain.Entities;
+using RecipeHub.Domain.Enums;
 
 namespace RecipeHub.Domain.Interfaces.Repositories;
 
@@ -11,7 +12,8 @@ public interface IRecipeRepository : IRepository<Recipe>
     Task<IReadOnlyList<Recipe>> GetAllWithDetailsAsync(
         int? categoryId = null,
         IReadOnlyCollection<int>? dietaryPreferenceIds = null,
-        string? searchTerm = null);
+        string? searchTerm = null,
+        Difficulty? difficulty = null);
 
     /// <summary>Vrátí detail receptu včetně kategorie, autora, ingrediencí, preferencí a komentářů.</summary>
     Task<Recipe?> GetByIdWithDetailsAsync(int id);
